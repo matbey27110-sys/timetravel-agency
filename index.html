@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TimeTravel Agency — Voyagez hors du temps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#05060d;
+  --panel:#0d1226;
+  --panel-2:#11183a;
+  --violet:#6a47d6;
+  --violet-soft:#3a2a72;
+  --gold:#c9a24b;
+  --gold-bright:#e9c873;
+  --teal:#1fe6c4;
+  --ink:#e9e4d6;
+  --ink-dim:#9b97ab;
+  --line:rgba(233,228,214,0.12);
+  --display: 'Cinzel', serif;
+  --body: 'Inter', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--void);
+  color:var(--ink);
+  font-family:var(--body);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--gold);color:var(--void);}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+img{max-width:100%;display:block;}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+}
+
+/* ---------- Utility ---------- */
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.25em;
+  text-transform:uppercase;
+  color:var(--gold);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.eyebrow::before{content:"";width:24px;height:1px;background:var(--gold);display:inline-block;}
+.section{
+  padding:120px 8vw;
+  position:relative;
+}
+@media(max-width:768px){
+  .section{padding:80px 6vw;}
+}
+.section-head{
+  max-width:680px;
+  margin-bottom:64px;
+}
+.section-head h2{
+  font-family:var(--display);
+  font-weight:600;
+  font-size:clamp(2rem,4vw,3.2rem);
+  margin-top:14px;
+  line-height:1.15;
+}
+.section-head p{
+  margin-top:18px;
+  color:var(--ink-dim);
+  font-size:1.05rem;
+  line-height:1.7;
+  font-weight:300;
+}
+.reveal{
+  opacity:0;
+  transform:translateY(32px);
+  transition:opacity 0.7s cubic-bezier(.22,.61,.36,1), transform 0.7s cubic-bezier(.22,.61,.36,1);
+}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* ---------- Page load transition ---------- */
+.page-veil{
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  background:var(--void);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:opacity 0.7s cubic-bezier(.22,.61,.36,1), visibility 0.7s;
+}
+.page-veil::before{
+  content:"";
+  width:48px;height:48px;
+  border:1px solid var(--gold);
+  border-radius:50%;
+  border-top-color:transparent;
+  animation:veil-spin 0.9s linear infinite;
+  opacity:0.8;
+}
+.page-veil.hide{opacity:0;visibility:hidden;}
+@keyframes veil-spin{to{transform:rotate(360deg);}}
+
+body.transitioning{
+  animation:body-fade-in 0.7s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes body-fade-in{
+  from{opacity:0;}
+  to{opacity:1;}
+}
+
+/* smooth cross-fade for in-page panel transitions (modal/chat already covered separately) */
+.anchor-transition{
+  transition:opacity 0.6s cubic-bezier(.22,.61,.36,1);
+}
+
+/* ---------- Nav ---------- */
+.nav{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:500;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:22px 8vw;
+  transition:background 0.4s ease, padding 0.4s ease, border-color .4s ease;
+  border-bottom:1px solid transparent;
+}
+.nav.scrolled{
+  background:rgba(5,6,13,0.85);
+  backdrop-filter:blur(14px);
+  padding:14px 8vw;
+  border-bottom:1px solid var(--line);
+}
+.logo{
+  font-family:var(--display);
+  font-size:1.15rem;
+  letter-spacing:0.08em;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.logo .mark{
+  width:26px;height:26px;
+  border:1px solid var(--gold);
+  border-radius:50%;
+  position:relative;
+  flex:none;
+}
+.logo .mark::before{
+  content:"";
+  position:absolute;
+  top:50%;left:50%;
+  width:1px;height:9px;
+  background:var(--gold);
+  transform-origin:bottom center;
+  transform:translate(-50%,-100%) rotate(35deg);
+}
+.logo .mark::after{
+  content:"";
+  position:absolute;
+  top:50%;left:50%;
+  width:7px;height:1px;
+  background:var(--gold);
+  transform-origin:left center;
+  transform:translate(0,-50%) rotate(120deg);
+}
+.nav-links{
+  display:flex;
+  gap:40px;
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+}
+.nav-links a{
+  position:relative;
+  color:var(--ink-dim);
+  transition:color .3s;
+}
+.nav-links a:hover{color:var(--ink);}
+.nav-links a::after{
+  content:"";
+  position:absolute;
+  left:0;bottom:-6px;
+  width:0;height:1px;
+  background:var(--gold);
+  transition:width .3s;
+}
+.nav-links a:hover::after{width:100%;}
+.nav-cta{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  padding:10px 20px;
+  border:1px solid var(--gold);
+  color:var(--gold-bright);
+  background:transparent;
+  transition:all .3s;
+}
+.nav-cta:hover{background:var(--gold);color:var(--void);}
+.burger{
+  display:none;
+  flex-direction:column;
+  gap:5px;
+  background:none;
+  border:none;
+  width:28px;
+  z-index:600;
+}
+.burger span{
+  display:block;
+  height:1px;
+  background:var(--ink);
+  transition:all .3s;
+}
+.burger.open span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+.burger.open span:nth-child(2){opacity:0;}
+.burger.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+
+.mobile-menu{
+  position:fixed;
+  inset:0;
+  background:var(--void);
+  z-index:480;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:28px;
+  padding:8vw;
+  transform:translateY(-100%);
+  transition:transform .5s cubic-bezier(.16,.84,.44,1);
+}
+.mobile-menu.open{transform:translateY(0);}
+.mobile-menu a{
+  font-family:var(--display);
+  font-size:2rem;
+  color:var(--ink);
+}
+.mobile-menu .nav-cta{align-self:flex-start;margin-top:10px;}
+
+@media(max-width:880px){
+  .nav-links{display:none;}
+  .nav-cta{display:none;}
+  .burger{display:flex;}
+}
+
+/* ---------- Hero ---------- */
+.hero{
+  height:100vh;
+  min-height:640px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  padding:0 8vw;
+}
+#particles{
+  position:absolute;
+  inset:0;
+  width:100%;height:100%;
+  z-index:0;
+}
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 30%, rgba(106,71,214,0.28), transparent 70%),
+    radial-gradient(ellipse 80% 60% at 50% 100%, rgba(13,18,38,0.9), var(--void) 80%);
+  z-index:1;
+  pointer-events:none;
+}
+.hero-content{
+  position:relative;
+  z-index:2;
+  text-align:center;
+  max-width:880px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.chronometer{
+  width:150px;height:150px;
+  margin-bottom:36px;
+  position:relative;
+  opacity:0;
+  animation:chrono-in 0.9s cubic-bezier(.22,.61,.36,1) forwards;
+}
+@keyframes chrono-in{
+  from{opacity:0;transform:scale(0.85);}
+  to{opacity:1;transform:scale(1);}
+}
+.chronometer svg{width:100%;height:100%;}
+.ring-outer{animation:spin 60s linear infinite;transform-origin:center;}
+.ring-mid{animation:spin 38s linear infinite reverse;transform-origin:center;}
+.ring-inner{animation:spin 22s linear infinite;transform-origin:center;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.hero h1{
+  font-family:var(--display);
+  font-weight:700;
+  font-size:clamp(2.4rem,7vw,5.4rem);
+  line-height:1.05;
+  letter-spacing:0.01em;
+}
+.hero h1 .word{
+  display:inline-block;
+  opacity:0;
+  filter:blur(6px);
+  transform:translateY(22px);
+  animation:word-in 0.8s cubic-bezier(.22,.61,.36,1) forwards;
+}
+@keyframes word-in{
+  to{opacity:1;filter:blur(0);transform:translateY(0);}
+}
+.hero h1 .accent{
+  background:linear-gradient(120deg,var(--gold-bright),var(--teal) 80%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.hero .sub{
+  margin-top:24px;
+  font-family:var(--mono);
+  font-size:13px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--teal);
+  opacity:0;
+  animation:fade-up 0.7s cubic-bezier(.22,.61,.36,1) forwards;
+  animation-delay:0.85s;
+}
+.hero p.lead{
+  margin-top:26px;
+  font-size:1.1rem;
+  font-weight:300;
+  color:var(--ink-dim);
+  line-height:1.8;
+  max-width:560px;
+  opacity:0;
+  animation:fade-up 0.8s cubic-bezier(.22,.61,.36,1) forwards;
+  animation-delay:1s;
+}
+@keyframes fade-up{
+  from{opacity:0;transform:translateY(16px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.btn-primary{
+  margin-top:46px;
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  padding:18px 38px;
+  background:var(--gold);
+  color:var(--void);
+  border:none;
+  position:relative;
+  overflow:hidden;
+  transition:transform .35s cubic-bezier(.22,.61,.36,1), box-shadow .35s cubic-bezier(.22,.61,.36,1);
+  box-shadow:0 0 0 0 rgba(201,162,75,0.5);
+  opacity:0;
+  animation:fade-up 0.8s cubic-bezier(.22,.61,.36,1) forwards;
+  animation-delay:1.15s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px -8px rgba(201,162,75,0.6);}
+@media(max-width:600px){
+  .btn-primary{width:100%;}
+}
+.scroll-hint{
+  position:absolute;
+  bottom:32px;left:50%;
+  transform:translateX(-50%);
+  z-index:2;
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:0.2em;
+  color:var(--ink-dim);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+}
+.scroll-hint .line{
+  width:1px;height:34px;
+  background:linear-gradient(var(--gold),transparent);
+  animation:pulse-line 2s ease-in-out infinite;
+}
+@keyframes pulse-line{0%,100%{opacity:.3;}50%{opacity:1;}}
+
+@media(max-width:600px){
+  .hero{min-height:560px;height:92vh;padding-top:70px;}
+  .chronometer{width:110px;height:110px;margin-bottom:24px;}
+}
+
+/* ---------- Mission ---------- */
+.mission{
+  display:grid;
+  grid-template-columns:0.9fr 1.1fr;
+  gap:80px;
+  align-items:start;
+}
+@media(max-width:900px){
+  .mission{grid-template-columns:1fr;gap:40px;}
+}
+.mission-stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  margin-top:40px;
+}
+.stat{
+  background:var(--void);
+  padding:26px 22px;
+}
+.stat .num{
+  font-family:var(--display);
+  font-size:2.2rem;
+  color:var(--gold-bright);
+}
+.stat .label{
+  margin-top:6px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+}
+.mission-text p{
+  color:var(--ink-dim);
+  font-weight:300;
+  line-height:1.85;
+  font-size:1.05rem;
+  margin-bottom:20px;
+}
+.mission-text strong{color:var(--ink);font-weight:500;}
+
+/* ---------- Destinations ---------- */
+.destinations-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:24px;
+}
+@media(max-width:900px){
+  .destinations-grid{grid-template-columns:1fr;}
+  .era-card{height:420px;}
+}
+.era-card .bg{
+  position:absolute;inset:0;
+  z-index:0;
+  transition:transform .8s cubic-bezier(.22,.61,.36,1), filter .8s cubic-bezier(.22,.61,.36,1);
+}
+.era-card:hover .bg, .era-card:focus-within .bg{transform:scale(1.08);filter:brightness(1.08);}
+.era-card .overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg, rgba(5,6,13,0.15) 0%, rgba(5,6,13,0.55) 55%, rgba(5,6,13,0.95) 100%);
+  z-index:1;
+  transition:opacity .7s cubic-bezier(.22,.61,.36,1);
+}
+.era-card{
+  position:relative;
+  height:520px;
+  border:1px solid var(--line);
+  overflow:hidden;
+  cursor:pointer;
+  background:var(--panel);
+  isolation:isolate;
+  transition:border-color .6s cubic-bezier(.22,.61,.36,1), transform .6s cubic-bezier(.22,.61,.36,1), box-shadow .6s cubic-bezier(.22,.61,.36,1);
+}
+.era-card:hover, .era-card:focus-within{
+  border-color:rgba(201,162,75,0.5);
+  transform:translateY(-4px);
+  box-shadow:0 24px 50px -24px rgba(0,0,0,0.6);
+}
+.era-card .content{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  z-index:2;
+  padding:30px 26px;
+  transform:translateY(46px);
+  transition:transform .7s cubic-bezier(.22,.61,.36,1);
+}
+.era-card:hover .content, .era-card:focus-within .content{transform:translateY(0);}
+.era-card .coord{
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:0.14em;
+  color:var(--teal);
+  text-transform:uppercase;
+  transition:color .5s cubic-bezier(.22,.61,.36,1);
+}
+.era-card h3{
+  font-family:var(--display);
+  font-size:1.7rem;
+  margin-top:10px;
+  font-weight:600;
+}
+.era-card .tag{
+  margin-top:14px;
+  color:var(--ink-dim);
+  font-size:.92rem;
+  line-height:1.6;
+  font-weight:300;
+  max-height:0;
+  opacity:0;
+  overflow:hidden;
+  transition:max-height .7s cubic-bezier(.22,.61,.36,1), opacity .6s cubic-bezier(.22,.61,.36,1);
+}
+.era-card:hover .tag, .era-card:focus-within .tag{max-height:80px;opacity:1;}
+.era-card .more{
+  margin-top:16px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--gold-bright);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  transition:gap .5s cubic-bezier(.22,.61,.36,1);
+}
+.era-card:hover .more, .era-card:focus-within .more{gap:12px;}
+.era-card .more svg{width:12px;height:12px;}
+
+/* gradient placeholders for era bg */
+.bg-cretace{background:
+  radial-gradient(ellipse at 30% 20%, rgba(31,230,196,0.3), transparent 55%),
+  linear-gradient(160deg,#0a1f12 0%, #0d1226 55%, #05060d 100%);}
+.bg-renaissance{background:
+  radial-gradient(ellipse at 70% 25%, rgba(106,71,214,0.4), transparent 55%),
+  linear-gradient(160deg,#1a1130 0%, #0d1226 55%, #05060d 100%);}
+.bg-paris{background:
+  radial-gradient(ellipse at 50% 15%, rgba(201,162,75,0.4), transparent 55%),
+  linear-gradient(160deg,#1c1308 0%, #0d1226 55%, #05060d 100%);}
+
+/* ---------- Detail modal ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;
+  background:rgba(5,6,13,0.85);
+  backdrop-filter:blur(6px);
+  z-index:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:5vw;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .6s cubic-bezier(.22,.61,.36,1);
+}
+.modal-backdrop.open{opacity:1;pointer-events:auto;}
+.modal{
+  background:var(--panel);
+  border:1px solid var(--line);
+  max-width:760px;
+  width:100%;
+  max-height:88vh;
+  overflow-y:auto;
+  position:relative;
+  transform:translateY(28px) scale(0.97);
+  transition:transform .7s cubic-bezier(.22,.61,.36,1);
+}
+.modal-backdrop.open .modal{transform:translateY(0) scale(1);}
+.modal-hero{
+  height:220px;
+  position:relative;
+}
+.modal-hero .overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg, transparent 30%, var(--panel) 100%);
+}
+.modal-close{
+  position:absolute;
+  top:18px;right:18px;
+  z-index:5;
+  width:38px;height:38px;
+  border:1px solid var(--line);
+  background:rgba(5,6,13,0.5);
+  color:var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  border-radius:50%;
+}
+.modal-body{padding:8px 40px 44px;}
+@media(max-width:600px){.modal-body{padding:8px 24px 32px;}}
+.modal-body .coord{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--teal);text-transform:uppercase;}
+.modal-body h3{font-family:var(--display);font-size:2rem;margin-top:10px;}
+.modal-body p.desc{margin-top:18px;color:var(--ink-dim);font-weight:300;line-height:1.8;}
+.modal-meta{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  margin-top:28px;
+}
+@media(max-width:560px){.modal-meta{grid-template-columns:1fr;}}
+.modal-meta .m{background:var(--panel);padding:18px;}
+.modal-meta .m .label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);}
+.modal-meta .m .val{margin-top:6px;font-family:var(--display);font-size:1.1rem;color:var(--gold-bright);}
+.modal-body h4{
+  margin-top:30px;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+}
+.modal-body ul{margin-top:14px;list-style:none;}
+.modal-body ul li{
+  padding:10px 0;
+  border-bottom:1px solid var(--line);
+  font-weight:300;
+  color:var(--ink-dim);
+  display:flex;
+  gap:12px;
+}
+.modal-body ul li::before{content:"—";color:var(--gold);flex:none;}
+.modal-body .btn-primary{margin-top:30px;width:100%;text-align:center;}
+
+/* ---------- FAQ ---------- */
+.faq-list{max-width:760px;}
+.faq-item{
+  border-bottom:1px solid var(--line);
+}
+.faq-q{
+  width:100%;
+  background:none;
+  border:none;
+  color:var(--ink);
+  text-align:left;
+  padding:24px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-family:var(--body);
+  font-size:1.05rem;
+  font-weight:500;
+}
+.faq-q .plus{
+  font-family:var(--mono);
+  color:var(--gold);
+  font-size:1.2rem;
+  transition:transform .35s;
+  flex:none;
+  margin-left:20px;
+}
+.faq-item.open .faq-q .plus{transform:rotate(45deg);}
+.faq-a{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height .5s ease;
+  color:var(--ink-dim);
+  font-weight:300;
+  line-height:1.8;
+}
+.faq-item.open .faq-a{max-height:240px;}
+.faq-a p{padding-bottom:24px;}
+
+/* ---------- Booking ---------- */
+.booking-wrap{
+  display:grid;
+  grid-template-columns:0.85fr 1.15fr;
+  gap:0;
+  border:1px solid var(--line);
+}
+@media(max-width:900px){.booking-wrap{grid-template-columns:1fr;}}
+.booking-side{
+  background:var(--panel-2);
+  padding:50px 40px;
+  position:relative;
+  overflow:hidden;
+}
+.booking-side::after{
+  content:"";
+  position:absolute;
+  width:280px;height:280px;
+  border-radius:50%;
+  border:1px solid rgba(201,162,75,0.18);
+  top:-80px;right:-100px;
+}
+.booking-side h3{font-family:var(--display);font-size:1.8rem;margin-top:14px;line-height:1.3;}
+.booking-side p{margin-top:18px;color:var(--ink-dim);font-weight:300;line-height:1.8;font-size:.96rem;}
+.booking-side .feat{margin-top:34px;display:flex;flex-direction:column;gap:18px;}
+.booking-side .feat div{display:flex;gap:14px;align-items:flex-start;font-size:.92rem;color:var(--ink-dim);font-weight:300;}
+.booking-side .feat div::before{content:"";width:6px;height:6px;background:var(--teal);border-radius:50%;margin-top:7px;flex:none;}
+.booking-form{
+  background:var(--panel);
+  padding:50px 44px;
+}
+@media(max-width:600px){
+  .booking-side, .booking-form{padding:36px 24px;}
+}
+.field{margin-bottom:22px;}
+.field label{
+  display:block;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+  margin-bottom:10px;
+}
+.field input, .field select{
+  width:100%;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--line);
+  color:var(--ink);
+  padding:14px 16px;
+  font-family:var(--body);
+  font-size:.95rem;
+  transition:border-color .3s, background .3s;
+}
+.field input:focus, .field select:focus{
+  outline:none;
+  border-color:var(--gold);
+  background:rgba(255,255,255,0.05);
+}
+.field input.error, .field select.error{border-color:#d65c5c;}
+.field .err-msg{
+  display:none;
+  margin-top:8px;
+  font-size:12px;
+  color:#e08a8a;
+  font-family:var(--mono);
+}
+.field.has-error .err-msg{display:block;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:520px){.row2{grid-template-columns:1fr;}}
+.dest-pick{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+@media(max-width:520px){.dest-pick{grid-template-columns:1fr;}}
+.dest-pick .opt{
+  border:1px solid var(--line);
+  padding:14px 10px;
+  text-align:center;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+  transition:all .25s;
+}
+.dest-pick .opt.active{border-color:var(--gold);color:var(--gold-bright);background:rgba(201,162,75,0.08);}
+.submit-btn{
+  width:100%;
+  margin-top:10px;
+  padding:18px;
+  background:var(--gold);
+  border:none;
+  color:var(--void);
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  transition:transform .3s, box-shadow .3s;
+}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px -8px rgba(201,162,75,0.6);}
+.confirm-box{
+  display:none;
+  text-align:center;
+  padding:60px 20px;
+}
+.confirm-box.show{display:block;}
+.confirm-box .ring{
+  width:70px;height:70px;
+  border:1px solid var(--teal);
+  border-radius:50%;
+  margin:0 auto 26px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--teal);
+  font-size:28px;
+}
+.confirm-box h3{font-family:var(--display);font-size:1.6rem;}
+.confirm-box p{margin-top:14px;color:var(--ink-dim);font-weight:300;line-height:1.8;}
+.confirm-box .ref{
+  margin-top:20px;
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--gold-bright);
+  letter-spacing:.1em;
+}
+
+/* ---------- Footer ---------- */
+footer{
+  border-top:1px solid var(--line);
+  padding:60px 8vw 40px;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:30px;
+}
+footer .col{font-family:var(--mono);font-size:11px;color:var(--ink-dim);letter-spacing:.05em;line-height:2.2;}
+footer .col h5{font-family:var(--body);color:var(--ink);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;font-weight:500;}
+
+/* ---------- Chatbot ---------- */
+.chat-toggle{
+  position:fixed;
+  bottom:26px;right:26px;
+  width:60px;height:60px;
+  border-radius:50%;
+  background:var(--gold);
+  border:none;
+  z-index:600;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 10px 30px -8px rgba(201,162,75,0.6);
+  transition:transform .3s;
+}
+.chat-toggle:hover{transform:scale(1.06);}
+.chat-toggle svg{width:26px;height:26px;color:var(--void);}
+.chat-window{
+  position:fixed;
+  bottom:100px;right:26px;
+  width:360px;
+  max-height:520px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  z-index:600;
+  display:flex;
+  flex-direction:column;
+  transform:translateY(20px) scale(0.97);
+  opacity:0;
+  pointer-events:none;
+  transition:all .7s cubic-bezier(.22,.61,.36,1);
+  box-shadow:0 30px 60px -20px rgba(0,0,0,0.6);
+}
+.chat-window.open{transform:translateY(0) scale(1);opacity:1;pointer-events:auto;}
+.chat-head{
+  padding:18px 20px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.chat-head .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);}
+.chat-head .info b{font-family:var(--display);font-size:.98rem;display:block;}
+.chat-head .info span{font-family:var(--mono);font-size:10px;color:var(--ink-dim);letter-spacing:.08em;}
+.chat-body{
+  flex:1;
+  overflow-y:auto;
+  padding:18px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.msg{
+  max-width:82%;
+  padding:11px 14px;
+  font-size:.88rem;
+  line-height:1.55;
+  font-weight:300;
+}
+.msg.bot{
+  align-self:flex-start;
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  border-radius:2px 12px 12px 12px;
+}
+.msg.user{
+  align-self:flex-end;
+  background:rgba(201,162,75,0.15);
+  border:1px solid rgba(201,162,75,0.3);
+  color:var(--ink);
+  border-radius:12px 2px 12px 12px;
+}
+.chat-suggestions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:0 20px 14px;
+}
+.chat-suggestions button{
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  border:1px solid var(--line);
+  background:none;
+  color:var(--ink-dim);
+  padding:8px 12px;
+  transition:all .25s;
+}
+.chat-suggestions button:hover{border-color:var(--gold);color:var(--gold-bright);}
+.chat-input-row{
+  display:flex;
+  border-top:1px solid var(--line);
+}
+.chat-input-row input{
+  flex:1;
+  background:none;
+  border:none;
+  color:var(--ink);
+  padding:16px 18px;
+  font-size:.9rem;
+  font-family:var(--body);
+}
+.chat-input-row input:focus{outline:none;}
+.chat-input-row button{
+  background:none;
+  border:none;
+  color:var(--gold);
+  padding:0 18px;
+  font-size:18px;
+}
+.chat-close-mobile{display:none;}
+
+@media(max-width:600px){
+  .chat-window{
+    right:0;bottom:0;left:0;top:0;
+    width:100%;
+    max-height:100%;
+    z-index:900;
+  }
+  .chat-toggle{bottom:20px;right:20px;}
+  .chat-head{padding:20px;padding-top:max(20px, env(safe-area-inset-top));}
+  .chat-close-mobile{display:block;margin-left:auto;background:none;border:none;color:var(--ink-dim);font-size:22px;}
+}
+
+/* ---------- Quiz ---------- */
+.quiz-wrap{
+  border:1px solid var(--line);
+  background:var(--panel);
+  max-width:760px;
+  margin:0 auto;
+  position:relative;
+  overflow:hidden;
+}
+.quiz-progress{
+  display:flex;
+  gap:6px;
+  padding:28px 40px 0;
+}
+@media(max-width:600px){.quiz-progress{padding:24px 24px 0;}}
+.quiz-progress .seg{
+  flex:1;
+  height:2px;
+  background:var(--line);
+  position:relative;
+  overflow:hidden;
+}
+.quiz-progress .seg::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--gold);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .6s cubic-bezier(.22,.61,.36,1);
+}
+.quiz-progress .seg.done::after{transform:scaleX(1);}
+.quiz-progress .seg.current::after{transform:scaleX(1);background:var(--gold-bright);}
+.quiz-stage{
+  padding:40px 40px 44px;
+  min-height:340px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+@media(max-width:600px){.quiz-stage{padding:30px 24px 36px;min-height:300px;}}
+.quiz-q{
+  display:none;
+}
+.quiz-q.active{
+  display:block;
+  animation:quiz-in .6s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes quiz-in{
+  from{opacity:0;transform:translateY(14px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.quiz-q .eyebrow{margin-bottom:14px;}
+.quiz-q h3{
+  font-family:var(--display);
+  font-size:clamp(1.4rem,3vw,1.9rem);
+  font-weight:600;
+  line-height:1.3;
+  margin-bottom:30px;
+}
+.quiz-opts{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.quiz-opt{
+  text-align:left;
+  background:rgba(255,255,255,0.02);
+  border:1px solid var(--line);
+  color:var(--ink);
+  padding:18px 22px;
+  font-family:var(--body);
+  font-size:.98rem;
+  font-weight:300;
+  transition:border-color .4s cubic-bezier(.22,.61,.36,1), background .4s cubic-bezier(.22,.61,.36,1), transform .4s cubic-bezier(.22,.61,.36,1);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.quiz-opt:hover{
+  border-color:var(--gold);
+  background:rgba(201,162,75,0.06);
+  transform:translateX(4px);
+}
+.quiz-opt .arrow{
+  opacity:0;
+  transform:translateX(-4px);
+  transition:all .3s;
+  color:var(--gold-bright);
+}
+.quiz-opt:hover .arrow{opacity:1;transform:translateX(0);}
+.quiz-back{
+  margin-top:26px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+  background:none;
+  border:none;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .3s;
+}
+.quiz-back.show{opacity:1;pointer-events:auto;}
+.quiz-back:hover{color:var(--ink);}
+
+.quiz-result{
+  display:none;
+}
+.quiz-result.active{
+  display:block;
+  animation:quiz-in .7s cubic-bezier(.22,.61,.36,1) both;
+}
+.quiz-result .eyebrow{margin-bottom:16px;}
+.quiz-result .dest-name{
+  font-family:var(--display);
+  font-size:clamp(1.8rem,4vw,2.6rem);
+  font-weight:700;
+  color:var(--gold-bright);
+  margin-bottom:6px;
+}
+.quiz-result .dest-coord{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.14em;
+  color:var(--teal);
+  text-transform:uppercase;
+  margin-bottom:20px;
+}
+.quiz-result .ai-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--violet-soft);
+  background:rgba(106,71,214,0.12);
+  border:1px solid rgba(106,71,214,0.35);
+  padding:6px 12px;
+  margin-bottom:18px;
+}
+.quiz-result .ai-tag .dot{width:5px;height:5px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px var(--teal);}
+.quiz-result p.explain{
+  color:var(--ink-dim);
+  font-weight:300;
+  line-height:1.85;
+  font-size:1.02rem;
+}
+.quiz-result .quiz-actions{
+  display:flex;
+  gap:14px;
+  margin-top:34px;
+  flex-wrap:wrap;
+}
+@media(max-width:520px){.quiz-result .quiz-actions{flex-direction:column;}}
+.quiz-btn-secondary{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  padding:16px 28px;
+  border:1px solid var(--line);
+  background:none;
+  color:var(--ink-dim);
+  transition:all .4s cubic-bezier(.22,.61,.36,1);
+}
+.quiz-btn-secondary:hover{border-color:var(--gold);color:var(--gold-bright);}
+.quiz-result .btn-primary{margin-top:0;animation:none;opacity:1;}
+.typing-cursor{
+  display:inline-block;
+  width:2px;height:1em;
+  background:var(--gold-bright);
+  vertical-align:middle;
+  margin-left:2px;
+  animation:blink-cursor .9s step-end infinite;
+}
+@keyframes blink-cursor{50%{opacity:0;}}
+::-webkit-scrollbar-track{background:var(--void);}
+::-webkit-scrollbar-thumb{background:var(--violet-soft);}
+
+.skip-link{
+  position:absolute;left:-999px;top:0;background:var(--gold);color:var(--void);padding:10px 16px;z-index:1000;
+}
+.skip-link:focus{left:10px;top:10px;}
+
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{
+  outline:2px solid var(--teal);
+  outline-offset:2px;
+}
+</style>
+</head>
+<body>
+
+<div class="page-veil" id="pageVeil"></div>
+
+<a class="skip-link" href="#main">Aller au contenu</a>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <a href="#top" class="logo"><span class="mark"></span>TIMETRAVEL AGENCY</a>
+  <div class="nav-links">
+    <a href="#quiz">Quiz</a>
+    <a href="#destinations">Destinations</a>
+    <a href="#mission">L'agence</a>
+    <a href="#faq">FAQ</a>
+    <a href="#booking">Réserver</a>
+  </div>
+  <a href="#booking" class="nav-cta">Réserver un voyage</a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#quiz">Quiz</a>
+  <a href="#destinations">Destinations</a>
+  <a href="#mission">L'agence</a>
+  <a href="#faq">FAQ</a>
+  <a href="#booking">Réserver</a>
+  <a href="#booking" class="nav-cta">Réserver un voyage</a>
+</div>
+
+<main id="main">
+<!-- HERO -->
+<section class="hero" id="top">
+  <canvas id="particles"></canvas>
+  <div class="hero-content">
+    <div class="chronometer" aria-hidden="true">
+      <svg viewBox="0 0 150 150">
+        <circle class="ring-outer" cx="75" cy="75" r="70" fill="none" stroke="rgba(201,162,75,0.35)" stroke-width="0.6" stroke-dasharray="2 6"/>
+        <circle class="ring-mid" cx="75" cy="75" r="54" fill="none" stroke="rgba(106,71,214,0.5)" stroke-width="0.8"/>
+        <circle class="ring-inner" cx="75" cy="75" r="36" fill="none" stroke="rgba(31,230,196,0.6)" stroke-width="0.8" stroke-dasharray="1 4"/>
+        <circle cx="75" cy="75" r="3" fill="#e9c873"/>
+        <line x1="75" y1="75" x2="75" y2="20" stroke="#e9c873" stroke-width="1"/>
+      </svg>
+    </div>
+    <h1 id="heroTitle"><span class="word" style="animation-delay:0.1s">Le</span> <span class="word" style="animation-delay:0.2s">temps</span> <span class="word" style="animation-delay:0.3s">n'est</span> <span class="word" style="animation-delay:0.4s">plus</span><br><span class="word" style="animation-delay:0.5s">une</span> <span class="word accent" style="animation-delay:0.6s">frontière.</span></h1>
+    <div class="sub">Tourisme chronologique d'exception · Depuis l'an 2089</div>
+    <p class="lead">TimeTravel Agency conçoit des expéditions sur mesure à travers les époques de l'humanité, avec la sécurité d'un laboratoire et l'élégance d'un palace. Chaque voyage est une œuvre, chaque retour, un souvenir irréversible.</p>
+    <button class="btn-primary" id="ctaScroll">Découvrir les destinations</button>
+  </div>
+  <div class="scroll-hint"><div class="line"></div>SCROLL</div>
+</section>
+
+<!-- MISSION -->
+<!-- QUIZ -->
+<section class="section" id="quiz">
+  <div class="section-head reveal">
+    <div class="eyebrow">Recommandation personnalisée</div>
+    <h2>Quelle époque vous correspond ?</h2>
+    <p>Répondez à 4 questions, et notre assistant analyse vos réponses pour vous recommander la destination la plus en phase avec vos envies.</p>
+  </div>
+
+  <div class="quiz-wrap reveal">
+    <div class="quiz-progress" id="quizProgress">
+      <div class="seg current"></div>
+      <div class="seg"></div>
+      <div class="seg"></div>
+      <div class="seg"></div>
+    </div>
+
+    <div class="quiz-stage">
+      <div id="quizQuestions"></div>
+
+      <div class="quiz-result" id="quizResult">
+        <div class="ai-tag"><span class="dot"></span>Recommandation générée pour vous</div>
+        <div class="dest-coord" id="resCoord"></div>
+        <div class="dest-name" id="resName"></div>
+        <p class="explain" id="resExplain"></p>
+        <div class="quiz-actions">
+          <button class="btn-primary" id="resBookBtn" style="margin-top:0;">Réserver cette destination</button>
+          <button class="quiz-btn-secondary" id="resDetailBtn">Voir le détail</button>
+          <button class="quiz-btn-secondary" id="resRestartBtn">Refaire le quiz</button>
+        </div>
+      </div>
+
+      <button class="quiz-back" id="quizBack">← Question précédente</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="mission">
+  <div class="mission">
+    <div class="reveal">
+      <div class="eyebrow">Notre concept</div>
+      <h2 class="section-head" style="margin-bottom:0;">Voyager n'est plus une question de lieu, mais d'instant.</h2>
+      <div class="mission-stats">
+        <div class="stat"><div class="num">312</div><div class="label">Expéditions réussies</div></div>
+        <div class="stat"><div class="num">19</div><div class="label">Époques accessibles</div></div>
+        <div class="stat"><div class="num">0,002%</div><div class="label">Taux d'anomalie</div></div>
+        <div class="stat"><div class="num">24/7</div><div class="label">Support chronologique</div></div>
+      </div>
+    </div>
+    <div class="mission-text reveal">
+      <p>Fondée par un consortium de physiciens, d'historiens et d'artisans du voyage, <strong>TimeTravel Agency</strong> est née d'une conviction : explorer le temps doit être aussi raffiné que sûr.</p>
+      <p>Notre technologie de <strong>stabilisation chronique propriétaire</strong> permet de vous déposer à l'instant précis de votre choix — sans paradoxe, sans trace, sans compromis sur le confort. Chaque expédition est encadrée par un Chronoguide certifié et accompagnée d'un protocole de retour garanti.</p>
+      <p>Ce qui nous distingue n'est pas seulement la prouesse scientifique, mais l'attention portée au détail : tenues d'époque sur-mesure, immersion culturelle préparée par nos historiens, et une discrétion absolue quant à votre passage dans le tissu du temps.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DESTINATIONS -->
+<section class="section" id="destinations">
+  <div class="section-head reveal">
+    <div class="eyebrow">Catalogue chronologique</div>
+    <h2>Trois ères, trois manières<br>d'habiter le temps.</h2>
+    <p>Sélectionnez une époque pour découvrir l'expérience complète : immersion, points d'intérêt, durée et niveau d'aventure.</p>
+  </div>
+  <div class="destinations-grid">
+
+    <div class="era-card reveal" tabindex="0" data-era="cretace">
+      <div class="bg bg-cretace"></div>
+      <div class="overlay"></div>
+      <div class="content">
+        <div class="coord">-65 000 000 / CRÉTACÉ</div>
+        <h3>Crétacé</h3>
+        <p class="tag">Une nature primitive et flamboyante, sous le règne silencieux des géants.</p>
+        <div class="more">Explorer l'époque <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+
+    <div class="era-card reveal" tabindex="0" data-era="renaissance">
+      <div class="bg bg-renaissance"></div>
+      <div class="overlay"></div>
+      <div class="content">
+        <div class="coord">1504 / FLORENCE</div>
+        <h3>Renaissance</h3>
+        <p class="tag">Ateliers de maîtres, cours princières, et le ciseau de Michel-Ange à l'œuvre.</p>
+        <div class="more">Explorer l'époque <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+
+    <div class="era-card reveal" tabindex="0" data-era="paris1889">
+      <div class="bg bg-paris"></div>
+      <div class="overlay"></div>
+      <div class="content">
+        <div class="coord">1889 / PARIS</div>
+        <h3>Belle Époque</h3>
+        <p class="tag">L'effervescence de l'Exposition Universelle, sous l'ombre toute neuve de la Tour Eiffel.</p>
+        <div class="more">Explorer l'époque <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section class="section" id="booking">
+  <div class="section-head reveal">
+    <div class="eyebrow">Réservation</div>
+    <h2>Préparez votre expédition.</h2>
+    <p>Renseignez vos informations ci-dessous. Un Chronoguide vous contactera sous 48h pour finaliser le protocole de saut.</p>
+  </div>
+
+  <div class="booking-wrap reveal">
+    <div class="booking-side">
+      <div class="eyebrow">Inclus dans chaque voyage</div>
+      <h3>Une expédition, zéro improvisation.</h3>
+      <p>Du brief pré-saut à la décompression post-retour, chaque détail est orchestré par notre équipe.</p>
+      <div class="feat">
+        <div>Tenue d'époque sur-mesure et accessoires authentifiés</div>
+        <div>Chronoguide certifié présent durant tout le séjour</div>
+        <div>Implant traducteur temporaire et formation culturelle</div>
+        <div>Protocole de retour garanti à la seconde près</div>
+        <div>Assurance anomalie temporelle incluse</div>
+      </div>
+    </div>
+
+    <div class="booking-form">
+      <form id="bookingForm" novalidate>
+        <div class="field">
+          <label>Destination</label>
+          <div class="dest-pick" id="destPick">
+            <div class="opt" data-val="cretace">Crétacé</div>
+            <div class="opt" data-val="renaissance">Renaissance</div>
+            <div class="opt" data-val="paris1889">Belle Époque</div>
+          </div>
+          <div class="err-msg">Veuillez sélectionner une destination.</div>
+          <input type="hidden" id="destination" name="destination">
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="dateDepart">Date de saut</label>
+            <input type="date" id="dateDepart" name="dateDepart">
+            <div class="err-msg">Veuillez choisir une date.</div>
+          </div>
+          <div class="field">
+            <label for="voyageurs">Nombre de voyageurs</label>
+            <select id="voyageurs" name="voyageurs">
+              <option value="">Sélectionner</option>
+              <option value="1">1 voyageur</option>
+              <option value="2">2 voyageurs</option>
+              <option value="3">3 voyageurs</option>
+              <option value="4">4 voyageurs</option>
+              <option value="5+">5 voyageurs et +</option>
+            </select>
+            <div class="err-msg">Veuillez indiquer le nombre de voyageurs.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="nom">Nom complet</label>
+          <input type="text" id="nom" name="nom" placeholder="Jeanne Dubois">
+          <div class="err-msg">Veuillez entrer votre nom.</div>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="vous@exemple.com">
+          <div class="err-msg">Veuillez entrer un email valide.</div>
+        </div>
+
+        <button type="submit" class="submit-btn">Envoyer ma demande de réservation</button>
+      </form>
+
+      <div class="confirm-box" id="confirmBox">
+        <div class="ring">✓</div>
+        <h3>Demande transmise</h3>
+        <p>Votre demande d'expédition a été enregistrée. Un Chronoguide vous contactera sous 48h pour confirmer le protocole de saut.</p>
+        <div class="ref" id="refNumber"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="section-head reveal">
+    <div class="eyebrow">Questions fréquentes</div>
+    <h2>Avant de sauter dans le temps.</h2>
+  </div>
+  <div class="faq-list reveal" id="faqList">
+    <div class="faq-item">
+      <button class="faq-q">Le voyage temporel est-il sans danger ?<span class="plus">+</span></button>
+      <div class="faq-a"><p>Notre technologie de stabilisation chronique affiche un taux d'anomalie de 0,002%. Chaque expédition est encadrée par un Chronoguide certifié et un protocole de retour garanti.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">Quel est le prix d'une expédition ?<span class="plus">+</span></button>
+      <div class="faq-a"><p>Les tarifs varient selon l'époque et la durée du séjour, à partir de 18 400 € par voyageur. Un devis personnalisé vous est transmis après votre demande de réservation.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">Combien de temps dure un séjour ?<span class="plus">+</span></button>
+      <div class="faq-a"><p>Entre 3 et 12 jours temporels selon la destination choisie, avec un retour calé à la seconde près sur votre époque de départ.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">Quel équipement est fourni ?<span class="plus">+</span></button>
+      <div class="faq-a"><p>Tenue d'époque sur-mesure, implant traducteur temporaire, formation culturelle pré-saut et assistance continue de votre Chronoguide.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">Puis-je modifier le passé ?<span class="plus">+</span></button>
+      <div class="faq-a"><p>Non. Un protocole de non-interférence strict encadre chaque expédition afin de préserver l'intégrité de la ligne temporelle.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Fermer">×</button>
+    <div class="modal-hero" id="modalHero"><div class="overlay"></div></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="col">
+    <h5>TimeTravel Agency</h5>
+    Tourisme chronologique d'exception<br>
+    Siège temporel — Paris, 2089
+  </div>
+  <div class="col">
+    <h5>Contact</h5>
+    contact@timetravel.agency<br>
+    +33 1 89 00 00 00
+  </div>
+  <div class="col">
+    <h5>Légal</h5>
+    Conditions de saut<br>
+    Charte de non-interférence
+  </div>
+</footer>
+
+<!-- CHATBOT -->
+<button class="chat-toggle" id="chatToggle" aria-label="Ouvrir l'assistant">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+</button>
+
+<div class="chat-window" id="chatWindow">
+  <div class="chat-head">
+    <span class="dot"></span>
+    <div class="info"><b>Chronos, votre assistant</b><span>EN LIGNE · RÉPONSE INSTANTANÉE</span></div>
+    <button class="chat-close-mobile" id="chatCloseMobile">×</button>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="msg bot">Bonjour, je suis Chronos, votre conseiller en voyage temporel ! Passionné d'histoire, je suis ravi de vous aider à choisir parmi nos trois destinations : le Crétacé, la Renaissance florentine de 1504, ou le Paris de la Belle Époque en 1889. Que souhaitez-vous savoir ?</div>
+  </div>
+  <div class="chat-suggestions" id="chatSuggestions">
+    <button data-q="cretace">Le Crétacé</button>
+    <button data-q="renaissance">La Renaissance</button>
+    <button data-q="paris1889">Paris 1889</button>
+    <button data-q="conseil">Quelle époque me correspond ?</button>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Écrivez votre message…">
+    <button id="chatSend" aria-label="Envoyer">➤</button>
+  </div>
+</div>
+
+<script>
+window.addEventListener('load', () => {
+  const veil = document.getElementById('pageVeil');
+  setTimeout(() => { veil.classList.add('hide'); }, 250);
+  setTimeout(() => { veil.remove(); }, 1000);
+});
+</script>
+<script>
+/* ---------- Quiz logic ---------- */
+const quizQuestions = [
+  {
+    eyebrow: 'Question 1 / 4',
+    text: "Quel type d'expérience recherchez-vous ?",
+    options: [
+      { label: 'Culturelle et artistique', dest: 'renaissance' },
+      { label: 'Aventure et nature', dest: 'cretace' },
+      { label: 'Élégance et raffinement', dest: 'paris1889' }
+    ]
+  },
+  {
+    eyebrow: 'Question 2 / 4',
+    text: 'Votre période préférée ?',
+    options: [
+      { label: 'Histoire moderne (XIXe - XXe siècle)', dest: 'paris1889' },
+      { label: 'Temps anciens et origines', dest: 'cretace' },
+      { label: 'Renaissance et classicisme', dest: 'renaissance' }
+    ]
+  },
+  {
+    eyebrow: 'Question 3 / 4',
+    text: 'Vous préférez :',
+    options: [
+      { label: "L'effervescence urbaine", dest: 'paris1889' },
+      { label: 'La nature sauvage', dest: 'cretace' },
+      { label: "L'art et l'architecture", dest: 'renaissance' }
+    ]
+  },
+  {
+    eyebrow: 'Question 4 / 4',
+    text: 'Votre activité idéale :',
+    options: [
+      { label: 'Visiter des monuments', dest: 'paris1889' },
+      { label: 'Observer la faune', dest: 'cretace' },
+      { label: 'Explorer des musées', dest: 'renaissance' }
+    ]
+  }
+];
+
+const quizState = { step: 0, answers: [], scores: { cretace: 0, renaissance: 0, paris1889: 0 } };
+
+const quizQuestionsEl = document.getElementById('quizQuestions');
+const quizResultEl = document.getElementById('quizResult');
+const quizProgressEl = document.getElementById('quizProgress');
+const quizBackBtn = document.getElementById('quizBack');
+
+function renderQuiz(){
+  quizQuestionsEl.innerHTML = '';
+  quizQuestions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q' + (i === quizState.step ? ' active' : '');
+    div.dataset.index = i;
+    div.innerHTML = `
+      <div class="eyebrow">${q.eyebrow}</div>
+      <h3>${q.text}</h3>
+      <div class="quiz-opts">
+        ${q.options.map((o, oi) => `<button class="quiz-opt" data-q="${i}" data-o="${oi}">${o.label}<span class="arrow">→</span></button>`).join('')}
+      </div>
+    `;
+    quizQuestionsEl.appendChild(div);
+  });
+  quizQuestionsEl.querySelectorAll('.quiz-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const qi = parseInt(btn.dataset.q);
+      const oi = parseInt(btn.dataset.o);
+      answerQuiz(qi, oi);
+    });
+  });
+  updateProgress();
+  quizBackBtn.classList.toggle('show', quizState.step > 0);
+}
+
+function updateProgress(){
+  const segs = quizProgressEl.querySelectorAll('.seg');
+  segs.forEach((seg, i) => {
+    seg.classList.toggle('done', i < quizState.step);
+    seg.classList.toggle('current', i === quizState.step);
+  });
+}
+
+function answerQuiz(qi, oi){
+  const option = quizQuestions[qi].options[oi];
+  quizState.answers[qi] = option;
+  quizState.scores[option.dest] += 1;
+
+  if (qi < quizQuestions.length - 1) {
+    quizState.step = qi + 1;
+    quizQuestionsEl.querySelectorAll('.quiz-q').forEach(el => {
+      el.classList.toggle('active', parseInt(el.dataset.index) === quizState.step);
+    });
+    updateProgress();
+    quizBackBtn.classList.add('show');
+  } else {
+    quizQuestionsEl.querySelectorAll('.quiz-q').forEach(el => el.classList.remove('active'));
+    quizProgressEl.querySelectorAll('.seg').forEach(seg => { seg.classList.add('done'); seg.classList.remove('current'); });
+    quizBackBtn.classList.remove('show');
+    showQuizResult();
+  }
+}
+
+function goQuizBack(){
+  if (quizState.step === 0) return;
+  quizState.step -= 1;
+  const removedAnswer = quizState.answers[quizState.step + 1] || quizState.answers[quizQuestions.length - 1];
+  // recompute scores cleanly from remaining answers
+  quizState.answers = quizState.answers.slice(0, quizState.step + 1);
+  quizState.scores = { cretace: 0, renaissance: 0, paris1889: 0 };
+  quizState.answers.forEach(a => { if (a) quizState.scores[a.dest] += 1; });
+  quizQuestionsEl.querySelectorAll('.quiz-q').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.index) === quizState.step);
+  });
+  updateProgress();
+  quizBackBtn.classList.toggle('show', quizState.step > 0);
+}
+quizBackBtn.addEventListener('click', goQuizBack);
+
+function topDestination(){
+  const entries = Object.entries(quizState.scores);
+  entries.sort((a,b) => b[1]-a[1]);
+  return entries[0][0];
+}
+
+const quizExplainFragments = {
+  cretace: {
+    intent: "une expérience d'aventure et de nature",
+    period: "remonter aux origines mêmes du vivant",
+    pref: "la beauté brute d'une nature sauvage et préservée",
+    activity: "observer une faune disparue depuis 65 millions d'années",
+    closing: "Si le frisson de l'inconnu et le silence d'une nature primitive vous appellent, le Crétacé vous offrira l'un des spectacles les plus rares jamais accessibles : la Terre, telle qu'elle était bien avant nous."
+  },
+  renaissance: {
+    intent: "une expérience culturelle et artistique",
+    period: "vous immerger dans le classicisme et la Renaissance",
+    pref: "l'art et l'architecture dans leur expression la plus pure",
+    activity: "explorer les ateliers et les musées d'une époque charnière",
+    closing: "Vos réponses dessinent le profil d'un esprit épris d'art et de beauté : la Florence de 1504, à l'instant où Michel-Ange achève son David, sera pour vous une révélation."
+  },
+  paris1889: {
+    intent: "une expérience d'élégance et de raffinement",
+    period: "vivre l'effervescence de l'histoire moderne",
+    pref: "l'énergie et la sophistication de la vie urbaine",
+    activity: "arpenter les grands monuments d'une capitale en pleine mutation",
+    closing: "Tout indique chez vous un goût prononcé pour l'élégance et la modernité naissante : le Paris de 1889, sous l'ombre toute neuve de la Tour Eiffel, est votre destination."
+  }
+};
+
+function generateExplanation(dest){
+  const f = quizExplainFragments[dest];
+  return `D'après vos réponses, vous recherchez ${f.intent}. Vous préférez ${f.period}, attiré·e par ${f.pref}, et votre activité idéale consiste à ${f.activity}. ${f.closing}`;
+}
+
+function typeText(el, text, speed){
+  el.innerHTML = '';
+  let i = 0;
+  const cursor = document.createElement('span');
+  cursor.className = 'typing-cursor';
+  el.appendChild(cursor);
+  function step(){
+    if (i < text.length) {
+      cursor.insertAdjacentText('beforebegin', text[i]);
+      i++;
+      setTimeout(step, speed);
+    } else {
+      cursor.remove();
+    }
+  }
+  step();
+}
+
+function showQuizResult(){
+  const dest = topDestination();
+  const d = eraData[dest];
+  document.getElementById('resCoord').textContent = d.coord;
+  document.getElementById('resName').textContent = d.title;
+  quizResultEl.classList.add('active');
+  const explainEl = document.getElementById('resExplain');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) {
+    explainEl.textContent = generateExplanation(dest);
+  } else {
+    typeText(explainEl, generateExplanation(dest), 14);
+  }
+  document.getElementById('resBookBtn').onclick = () => {
+    selectDestination(dest);
+    document.getElementById('booking').scrollIntoView({behavior:'smooth'});
+  };
+  document.getElementById('resDetailBtn').onclick = () => openModal(dest);
+  document.getElementById('resRestartBtn').onclick = restartQuiz;
+}
+
+function restartQuiz(){
+  quizState.step = 0;
+  quizState.answers = [];
+  quizState.scores = { cretace: 0, renaissance: 0, paris1889: 0 };
+  quizResultEl.classList.remove('active');
+  renderQuiz();
+}
+
+renderQuiz();
+
+/* ---------- Nav scroll state ---------- */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+/* ---------- Mobile menu ---------- */
+const burger = document.getElementById('burger');
+const mobileMenu = document.getElementById('mobileMenu');
+burger.addEventListener('click', () => {
+  const open = burger.classList.toggle('open');
+  mobileMenu.classList.toggle('open', open);
+  burger.setAttribute('aria-expanded', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  burger.classList.remove('open');
+  mobileMenu.classList.remove('open');
+  document.body.style.overflow = '';
+}));
+
+/* ---------- CTA scroll ---------- */
+document.getElementById('ctaScroll').addEventListener('click', () => {
+  document.getElementById('destinations').scrollIntoView({behavior:'smooth'});
+});
+
+/* ---------- Reveal on scroll ---------- */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, {threshold:0.15});
+revealEls.forEach(el => io.observe(el));
+
+/* ---------- Particles canvas (time-stream effect) ---------- */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas(){
+  canvas.width = canvas.offsetWidth * devicePixelRatio;
+  canvas.height = canvas.offsetHeight * devicePixelRatio;
+}
+function initParticles(){
+  const count = window.innerWidth < 600 ? 50 : 110;
+  particles = Array.from({length:count}, () => ({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    r: Math.random()*1.6+0.3,
+    speed: Math.random()*0.4+0.08,
+    drift: (Math.random()-0.5)*0.15,
+    hue: Math.random() > 0.7 ? 'gold' : (Math.random()>0.5?'teal':'violet'),
+    alpha: Math.random()*0.5+0.2
+  }));
+}
+const colors = {gold:'201,162,75', teal:'31,230,196', violet:'106,71,214'};
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p => {
+    p.y -= p.speed * devicePixelRatio;
+    p.x += p.drift * devicePixelRatio;
+    if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random()*canvas.width; }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r*devicePixelRatio, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(${colors[p.hue]},${p.alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(animateParticles);
+}
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+resizeCanvas();
+initParticles();
+if (!reduceMotion) animateParticles();
+window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+
+/* ---------- Era data ---------- */
+const eraData = {
+  cretace: {
+    coord:'-65 000 000 / CRÉTACÉ',
+    title:'Crétacé — La Terre des Géants',
+    bg:'bg-cretace',
+    desc:"Foulez une terre antérieure à toute civilisation, où les fougères géantes côtoient les derniers titans du règne des dinosaures. Une immersion contemplative dans une nature à l'état brut, à distance respectueuse de la mégafaune.",
+    duree:'4 jours temporels',
+    risque:'Élevé',
+    prix:'À partir de 29 800 €',
+    points:["Observation encadrée d'un troupeau de Tricératops","Bivouac surélevé en lisière de forêt antédiluvienne","Plongée dans une lagune aux eaux cristallines","Accompagnement par un paléo-Chronoguide spécialisé"]
+  },
+  renaissance: {
+    coord:'1504 / FLORENCE',
+    title:'Renaissance — Florence',
+    bg:'bg-renaissance',
+    desc:"Déambulez dans les ateliers des grands maîtres et les cours princières d'une Florence en pleine effervescence artistique, à l'instant même où Michel-Ange achève son David. Un séjour raffiné au cœur du plus grand bouillonnement créatif de l'histoire.",
+    duree:'7 jours temporels',
+    risque:'Faible',
+    prix:'À partir de 24 900 €',
+    points:["Visite privée de l'atelier de Michel-Ange","Soirée de gala à la cour des Médicis","Cours d'enluminure et de perspective","Garde-robe d'époque confectionnée sur-mesure"]
+  },
+  paris1889: {
+    coord:'1889 / PARIS',
+    title:'Belle Époque — Paris',
+    bg:'bg-paris',
+    desc:"Arpentez les allées de l'Exposition Universelle sous l'ombre toute neuve de la Tour Eiffel, fraîchement inaugurée. Music-halls, salons électriques et effervescence cosmopolite : la Belle Époque dans toute sa splendeur dorée.",
+    duree:'5 jours temporels',
+    risque:'Faible',
+    prix:'À partir de 22 600 €',
+    points:["Ascension privée de la Tour Eiffel le soir de son inauguration","Visite des pavillons de l'Exposition Universelle","Soirée dans un cabaret de Montmartre","Promenade en calèche sur les Grands Boulevards"]
+  }
+};
+
+/* ---------- Modal ---------- */
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalBody = document.getElementById('modalBody');
+const modalHero = document.getElementById('modalHero');
+
+function openModal(key){
+  const d = eraData[key];
+  modalHero.className = 'modal-hero ' + d.bg;
+  modalHero.innerHTML = '<div class="overlay"></div>';
+  modalBody.innerHTML = `
+    <div class="coord">${d.coord}</div>
+    <h3>${d.title}</h3>
+    <p class="desc">${d.desc}</p>
+    <div class="modal-meta">
+      <div class="m"><div class="label">Durée</div><div class="val">${d.duree}</div></div>
+      <div class="m"><div class="label">Niveau d'aventure</div><div class="val">${d.risque}</div></div>
+      <div class="m"><div class="label">Tarif</div><div class="val">${d.prix}</div></div>
+    </div>
+    <h4>Points d'intérêt</h4>
+    <ul>${d.points.map(p => `<li>${p}</li>`).join('')}</ul>
+    <button class="btn-primary" data-book="${key}">Réserver cette époque</button>
+  `;
+  modalBackdrop.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){
+  modalBackdrop.classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.querySelectorAll('.era-card').forEach(card => {
+  card.addEventListener('click', () => openModal(card.dataset.era));
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(card.dataset.era); }});
+});
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+modalBody.addEventListener('click', e => {
+  const key = e.target.dataset.book;
+  if (key) {
+    closeModal();
+    selectDestination(key);
+    document.getElementById('booking').scrollIntoView({behavior:'smooth'});
+  }
+});
+
+/* ---------- Booking form ---------- */
+const destPick = document.getElementById('destPick');
+const destInput = document.getElementById('destination');
+function selectDestination(val){
+  destInput.value = val;
+  destPick.querySelectorAll('.opt').forEach(o => o.classList.toggle('active', o.dataset.val === val));
+  destPick.closest('.field').classList.remove('has-error');
+}
+destPick.querySelectorAll('.opt').forEach(opt => {
+  opt.addEventListener('click', () => selectDestination(opt.dataset.val));
+});
+
+const form = document.getElementById('bookingForm');
+const confirmBox = document.getElementById('confirmBox');
+
+function validateField(field, condition){
+  field.classList.toggle('has-error', !condition);
+  return condition;
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  let valid = true;
+
+  valid = validateField(destPick.closest('.field'), !!destInput.value) && valid;
+
+  const dateInput = document.getElementById('dateDepart');
+  valid = validateField(dateInput.closest('.field'), !!dateInput.value) && valid;
+  dateInput.classList.toggle('error', !dateInput.value);
+
+  const voyageurs = document.getElementById('voyageurs');
+  valid = validateField(voyageurs.closest('.field'), !!voyageurs.value) && valid;
+  voyageurs.classList.toggle('error', !voyageurs.value);
+
+  const nom = document.getElementById('nom');
+  valid = validateField(nom.closest('.field'), nom.value.trim().length > 1) && valid;
+  nom.classList.toggle('error', nom.value.trim().length <= 1);
+
+  const email = document.getElementById('email');
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value);
+  valid = validateField(email.closest('.field'), emailOk) && valid;
+  email.classList.toggle('error', !emailOk);
+
+  if (!valid) return;
+
+  const ref = 'TT-' + Math.random().toString(36).slice(2,8).toUpperCase();
+  document.getElementById('refNumber').textContent = 'Référence d\'expédition : ' + ref;
+  form.style.display = 'none';
+  confirmBox.classList.add('show');
+});
+
+/* ---------- FAQ accordion ---------- */
+document.querySelectorAll('.faq-item').forEach(item => {
+  item.querySelector('.faq-q').addEventListener('click', () => {
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  });
+});
+
+/* ---------- Chatbot ---------- */
+const chatToggle = document.getElementById('chatToggle');
+const chatWindow = document.getElementById('chatWindow');
+const chatBody = document.getElementById('chatBody');
+const chatInput = document.getElementById('chatInput');
+const chatSend = document.getElementById('chatSend');
+const chatCloseMobile = document.getElementById('chatCloseMobile');
+
+chatToggle.addEventListener('click', () => {
+  chatWindow.classList.toggle('open');
+});
+chatCloseMobile.addEventListener('click', () => chatWindow.classList.remove('open'));
+
+function addMsg(text, who){
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.textContent = text;
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+const botReplies = {
+  intro: "Quelle merveilleuse question ! Je suis Chronos, votre conseiller en voyage temporel — passionné d'histoire et ravi de vous aider à choisir l'expédition qui vous correspond. Trois destinations sont actuellement ouvertes : le Crétacé, la Renaissance florentine et le Paris de la Belle Époque.",
+  securite: "Excellente question, et c'est légitime de se la poser ! Notre taux d'anomalie temporelle n'est que de 0,002%, un record dans le secteur. Chaque saut est encadré par un Chronoguide certifié, avec un protocole de retour garanti à la seconde près, et une assurance anomalie temporelle incluse dans chaque forfait.",
+  prix: "Avec plaisir ! Voici nos tarifs par voyageur : Crétacé à partir de 29 800 €, Renaissance florentine à partir de 24 900 €, et Belle Époque parisienne à partir de 22 600 €. Un acompte de 20% est demandé à la réservation, le solde 30 jours avant le saut. Souhaitez-vous que je vous détaille l'une de ces trois époques ?",
+  duree: "Les séjours durent entre 4 et 7 jours temporels selon l'époque choisie, avec un retour calé sur l'instant exact de votre départ : vous ne perdez jamais une seconde de votre époque d'origine, c'est l'un des grands raffinements de notre technologie.",
+  equipement: "Nous prenons cela très au sérieux ! Chaque voyageur reçoit une tenue d'époque sur-mesure, un implant traducteur temporaire, une formation culturelle complète avant le saut, ainsi qu'un kit de survie discret adapté à la destination.",
+  conseil: "J'adore cette partie de mon travail ! Si vous aimez l'art et l'effervescence intellectuelle, la Renaissance florentine vous enchantera. Pour les amoureux de la nature et du grand frisson, le Crétacé est une expérience inoubliable. Et si vous rêvez de lumières, d'élégance et de modernité naissante, la Belle Époque parisienne est faite pour vous. Qu'est-ce qui vous attire le plus : l'art, l'aventure, ou l'effervescence d'une époque charnière ?",
+  cretace: "Ah, le Crétacé, l'une de mes destinations favorites ! Il y a 65 millions d'années, une nature flamboyante et préservée, où les derniers grands dinosaures régnaient encore. Séjour de 4 jours, observation encadrée de Tricératops, bivouac surélevé en lisière de forêt antédiluvienne, accompagné d'un paléo-Chronoguide spécialisé. Niveau d'aventure élevé. À partir de 29 800 € par voyageur.",
+  renaissance: "Un choix qui me touche particulièrement ! Florence, 1504 : l'année exacte où Michel-Ange achève son David. Séjour de 7 jours au cœur du plus grand bouillonnement créatif de l'histoire, avec visite privée de son atelier et soirée de gala à la cour des Médicis. Niveau d'aventure faible, idéal pour un séjour raffiné. À partir de 24 900 € par voyageur.",
+  paris1889: "Quel délice de vous parler de cette époque ! Paris, 1889 : l'Exposition Universelle bat son plein, et la Tour Eiffel vient tout juste d'être inaugurée. Séjour de 5 jours, ascension privée de la tour le soir de son inauguration, cabaret de Montmartre, promenade en calèche sur les Grands Boulevards. Niveau d'aventure faible. À partir de 22 600 € par voyageur.",
+  groupe: "Tout à fait possible ! Les groupes jusqu'à 6 voyageurs sont acceptés sur toutes nos destinations. Au-delà, contactez-nous pour une expédition privatisée : nous adaptons le Chronoguide et la logistique en conséquence.",
+  annulation: "Voici nos conditions : annulation gratuite jusqu'à 45 jours avant le saut. Entre 45 et 15 jours, 50% de l'acompte est retenu. À moins de 15 jours, le voyage n'est ni remboursable ni reportable, sauf cas de force majeure.",
+  paiement: "Le paiement s'effectue en deux temps : 20% d'acompte à la réservation, puis le solde 30 jours avant le départ. Cartes bancaires, virements et crypto-actifs temporels sont acceptés.",
+  sante: "Un bilan médical léger est requis avant chaque saut, c'est une précaution que nous prenons très au sérieux. Certaines contre-indications existent (grossesse, troubles cardiaques sévères). Notre équipe médicale évalue chaque dossier individuellement avant confirmation.",
+  paradoxe: "Question passionnante, et fréquente ! Un protocole de non-interférence strict encadre chaque expédition : il est interdit d'interagir de façon significative avec les événements historiques, afin de préserver l'intégrité de la ligne temporelle. C'est ce qui garantit la pérennité de notre activité.",
+  langue: "Pas de souci à ce sujet ! Chaque voyageur reçoit un implant traducteur temporaire indolore, actif dès l'arrivée et retiré automatiquement au retour. Vous comprendrez et parlerez la langue de l'époque sans le moindre effort.",
+  age: "Le voyage temporel est accessible à partir de 16 ans, accompagné d'un adulte jusqu'à 18 ans. Aucune limite d'âge supérieure, sous réserve de l'aptitude médicale, bien sûr.",
+  reservation: "Avec grand plaisir ! Je vous invite à remplir notre formulaire de réservation : choisissez votre destination, vos dates et le nombre de voyageurs. Un Chronoguide vous recontactera sous 48h pour finaliser le protocole de saut."
+};
+
+function botRespond(userText){
+  const t = userText.toLowerCase();
+  let reply;
+  if (t.includes('sécur') || t.includes('danger') || t.includes('risque')) reply = botReplies.securite;
+  else if (t.includes('crétac') || t.includes('cretac') || t.includes('dinosaure') || t.includes('jurassic') || t.includes('tricérato')) reply = botReplies.cretace;
+  else if (t.includes('renaissance') || t.includes('florence') || t.includes('médicis') || t.includes('medicis') || t.includes('michel-ange') || t.includes('michelange')) reply = botReplies.renaissance;
+  else if (t.includes('paris') || t.includes('1889') || t.includes('eiffel') || t.includes('belle époque') || t.includes('belle epoque') || t.includes('exposition universelle')) reply = botReplies.paris1889;
+  else if (t.includes('groupe') || t.includes('famille') || t.includes('amis')) reply = botReplies.groupe;
+  else if (t.includes('annul') || t.includes('rembours')) reply = botReplies.annulation;
+  else if (t.includes('paiement') || t.includes('payer') || t.includes('acompte') || t.includes('carte')) reply = botReplies.paiement;
+  else if (t.includes('santé') || t.includes('sante') || t.includes('médical') || t.includes('medical') || t.includes('grossesse') || t.includes('contre-indication')) reply = botReplies.sante;
+  else if (t.includes('paradoxe') || t.includes('modifier') || t.includes('interfér') || t.includes('interfer')) reply = botReplies.paradoxe;
+  else if (t.includes('langue') || t.includes('parler') || t.includes('traduct') || t.includes('comprend')) reply = botReplies.langue;
+  else if (t.includes('âge') || t.includes('age') || t.includes('enfant') || t.includes('mineur')) reply = botReplies.age;
+  else if (t.includes('prix') || t.includes('tarif') || t.includes('coût') || t.includes('cout') || t.includes('combien')) reply = botReplies.prix;
+  else if (t.includes('durée') || t.includes('duree') || t.includes('temps') || t.includes('jours')) reply = botReplies.duree;
+  else if (t.includes('équipement') || t.includes('equipement') || t.includes('fourni') || t.includes('bagage') || t.includes('tenue')) reply = botReplies.equipement;
+  else if (t.includes('art') || t.includes('peinture') || t.includes('sculpture')) reply = "L'art vous passionne ? Alors la Renaissance florentine est faite pour vous : " + botReplies.renaissance;
+  else if (t.includes('nature') || t.includes('aventure') || t.includes('animaux')) reply = "Vous cherchez le grand frisson et la nature à l'état pur ? Le Crétacé est l'expédition idéale : " + botReplies.cretace;
+  else if (t.includes('moderne') || t.includes('lumière') || t.includes('lumiere') || t.includes('cabaret')) reply = "Vous aimez l'élégance et l'effervescence d'une époque charnière ? La Belle Époque parisienne vous ravira : " + botReplies.paris1889;
+  else if (t.includes('conseil') || t.includes('recommand') || t.includes('correspond') || t.includes('quelle époque') || t.includes('quelle epoque') || t.includes('choisir')) reply = botReplies.conseil;
+  else if (t.includes('réserv') || t.includes('reserv') || t.includes('booking')) reply = botReplies.reservation;
+  else if (t.includes('bonjour') || t.includes('salut') || t.includes('bonsoir')) reply = botReplies.intro;
+  else reply = "Je peux vous renseigner sur nos trois destinations — Crétacé, Renaissance florentine et Belle Époque parisienne —, sur les tarifs, la durée des séjours ou les conditions d'annulation, et vous conseiller l'époque la plus adaptée à vos envies. Que souhaitez-vous savoir ?";
+  setTimeout(() => addMsg(reply, 'bot'), 500);
+}
+
+function sendUserMsg(){
+  const val = chatInput.value.trim();
+  if (!val) return;
+  addMsg(val, 'user');
+  chatInput.value = '';
+  botRespond(val);
+}
+chatSend.addEventListener('click', sendUserMsg);
+chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendUserMsg(); });
+
+document.querySelectorAll('.chat-suggestions button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    addMsg(btn.textContent, 'user');
+    setTimeout(() => addMsg(botReplies[btn.dataset.q], 'bot'), 500);
+  });
+});
+</script>
+</body>
+</html>
